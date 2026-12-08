@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row mt-4">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h3>{{ video.title }}</h3>
+                <p class="text-muted">{{ video.author.username }} • {{ video.views_count }} просмотров</p>
+
+                <video controls class="w-100 rounded mb-3" poster="{% if video.thumbnail %}{{ video.thumbnail.url }}{% endif %}">
+                    <source src="{% url 'videos:stream' video.pk %}" type="video/mp4">
+                    Ваш браузер не поддерживает видео.
+                </video>
+
+                <!-- Информация о видео и лайки -->
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <strong>{{ video.author.username }}</strong>
+                        <br>
+                        <small class="text-muted">{{ video.created_at|date:"d M Y" }}</small>
+                    </div>
+                    <div>
+                        <button id="like-btn" class="btn {% if user_liked %}btn-danger{% else %}btn-outline-danger{% endif %}"
+                                data-url="{% url 'videos:toggle_like' video.pk %}"
+                                {% if not user.is_authenticated %}disabled title="Войдите, чтобы лайкнуть"{% endif %}>
+                            <i class="bi bi-heart-fill"></i> <span id="like-count">{{ video.likes.count }}</span>
+                        </button>
+                    </div>
+                </div>
+
+                <p>{{ video.description|linebreaks }}</p>
+            </div>
+        </div>
+
+        <!-- Комментарии -->
+        <div class="card shadow-sm mt-3">
+            <div class="card-body">
+                <h5>Комментарии ({{ video.comments.count }})</h5>
+                {% if user.is_authenticated %}
+                <form method="post" class="mb-3">
+                    {% csrf_token %}
+                    <div class="input-group">
+                        <input type="text" name="text" class="form-control" placeholder="Написать комментарий..." required>
+                        <button class="btn btn-primary" type="submit">Отправить</button>
+                    </div>
+                </form>
+                {% else %}
+                <p><a href="{% url 'accounts:login' %}">Войдите</a>, чтобы оставить комментарий.</p>
+                {% endif %}
+
+                {% for comment in video.comments.all %}
+                <div class="border-bottom mb-2 pb-2">
+                    <strong>{{ comment.author.username }}</strong>
+                    <small class="text-muted">{{ comment.created_at|date:"d.m.Y H:i" }}</small>
+                    <p class="mb-0">{{ comment.text }}</p>
+                </div>
+                {% empty %}
+                <p class="text-muted">Пока нет комментариев.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const likeBtn = document.getElementById('like-btn');
+    if (!likeBtn) return;
+
+    likeBtn.addEventListener('click', function() {
+        const url = this.getAttribute('data-url');
+
+        // Получаем CSRF-токен из куки
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        const csrftoken = getCookie('csrftoken');
+
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrftoken,
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('like-count').textContent = data.total_likes;
+            if (data.liked) {
+                likeBtn.classList.remove('btn-outline-danger');
+                likeBtn.classList.add('btn-danger');
+            } else {
+                likeBtn.classList.remove('btn-danger');
+                likeBtn.classList.add('btn-outline-danger');
+            }
+        })
+        .catch(error => console.error('Ошибка:', error));
+    });
+});
+</script>
+
+{% endblock %}

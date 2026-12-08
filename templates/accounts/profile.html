@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h3 class="card-title">Личный кабинет</h3>
+                <p><strong>Пользователь:</strong> {{ user.username }}</p>
+                <p><strong>Email:</strong> {{ user.email }}</p>
+                <p><strong>Роль:</strong> <span class="badge bg-primary">{{ user.get_role_display }}</span></p>
+                <hr>
+                {% if user.is_staff or user.role == 'admin' %}
+                    <a href="{% url 'admin:index' %}" class="btn btn-outline-secondary btn-sm w-100" target="_blank">Админ-панель</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h4 class="card-title">Мои видео</h4>
+                <hr>
+                {% if user.videos.all %}
+                    <div class="list-group">
+                    {% for video in user.videos.all %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">{{ video.title }}</h6>
+                                <small class="text-muted">
+                                    {% if video.status == 'published' %}
+                                        <span class="badge bg-success">Опубликовано</span>
+                                    {% elif video.status == 'pending' %}
+                                        <span class="badge bg-warning text-dark">На модерации</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Отклонено</span>
+                                    {% endif %}
+                                    • {{ video.views_count }} просмотров • {{ video.likes.count }} ❤️
+                                </small>
+                            </div>
+                            {% if video.status == 'published' %}
+                                <a href="{% url 'videos:detail' video.pk %}" class="btn btn-sm btn-outline-primary">Смотреть</a>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted">Вы пока не загрузили ни одного видео.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

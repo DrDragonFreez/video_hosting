@@ -1,0 +1,20 @@
+# Виртуальное окружение
+.venv/
+venv/
+env/
+
+# PyCharm
+.idea/
+
+# Python кэш
+__pycache__/
+*.pyc
+
+# База данных
+db.sqlite3
+
+# Медиафайлы
+media/
+
+# Файлы окружения
+.env

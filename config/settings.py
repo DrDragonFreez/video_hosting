@@ -80,3 +80,17 @@ AUTH_USER_MODEL = 'accounts.User'
 # Настройки загрузки видео
 MAX_VIDEO_SIZE_MB = 500
 ALLOWED_VIDEO_EXTENSIONS = ['.mp4', '.webm', '.mov', '.mkv']
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+        },
+    },
+    'root': {
+        'handlers': ['console'],
+        'level': 'ERROR',
+    },
+}

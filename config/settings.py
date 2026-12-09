@@ -3,8 +3,8 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = 'django-insecure-2!z9&5y_8m_0g#5w@e$v^r&t*y(u)i(o)p[l;z.x,c/v-b(n_m'
-DEBUG = True
-ALLOWED_HOSTS = []
+DEBUG = False
+ALLOWED_HOSTS = ['127.0.0.1', 'localhost', 'мыло.layero.app']
 
 INSTALLED_APPS = [
     'django.contrib.admin',

@@ -4,7 +4,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = 'django-insecure-2!z9&5y_8m_0g#5w@e$v^r&t*y(u)i(o)p[l;z.x,c/v-b(n_m'
 DEBUG = False
-ALLOWED_HOSTS = ['127.0.0.1', 'localhost', 'video-hosting.layero.app']
+ALLOWED_HOSTS = ['127.0.0.1', 'localhost', 'video-hosting.layero.app', 'video-hosting-main.layero.app']
 
 INSTALLED_APPS = [
     'django.contrib.admin',

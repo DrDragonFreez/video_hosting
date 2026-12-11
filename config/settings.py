@@ -4,7 +4,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = 'django-insecure-2!z9&5y_8m_0g#5w@e$v^r&t*y(u)i(o)p[l;z.x,c/v-b(n_m'
 DEBUG = False
-ALLOWED_HOSTS = ['127.0.0.1', 'localhost', 'video-hosting.layero.app', 'video-hosting-main.layero.app']
+#ALLOWED_HOSTS = ['127.0.0.1', 'localhost', 'video-hosting.layero.app', 'video-hosting-main.layero.app']
+ALLOWED_HOSTS = ['*']
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -100,3 +101,12 @@ LOGGING = {
         'level': 'ERROR',
     },
 }
+
+import sys
+# Если запущены миграции — не выполняем проверки
+if 'migrate' not in sys.argv:
+    from django.db import connection
+    try:
+        connection.ensure_connection()
+    except Exception:
+        pass  # Игнорируем ошибку, если базы еще нет
